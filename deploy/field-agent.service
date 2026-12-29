@@ -1,0 +1,15 @@
+[Unit]
+Description=Field Agent — Workplace English Trainer
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/field-agent-english
+EnvironmentFile=/etc/field-agent.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
