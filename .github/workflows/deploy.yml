@@ -21,7 +21,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
             set -e
-            cd /var/www/field-agent
+            cd /var/www/field-agent-english
 
             PREV=$(git rev-parse HEAD)
             echo "Deploying $(git rev-parse --short origin/main) over $(git rev-parse --short HEAD)"
