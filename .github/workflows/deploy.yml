@@ -21,6 +21,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
             set -e
+            git config --global --add safe.directory /var/www/field-agent-english
             cd /var/www/field-agent-english
 
             PREV=$(git rev-parse HEAD)
