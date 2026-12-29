@@ -10,6 +10,6 @@ window.APP_CONFIG = {
   analytics: {
     // Visitor ping endpoint served by server.js.
     // Set to null to disable (e.g. pure offline/file:// use).
-    endpoint: "/api/visit"
+    endpoint: "api/visit"
   }
 };

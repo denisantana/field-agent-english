@@ -5,7 +5,7 @@
 
 A gamified, self-hostable English vocabulary trainer for Indonesian speakers — built with **zero build step and zero runtime dependencies**. Plain HTML, CSS, and JavaScript; drop it on any Node-capable host (or even open it from a folder) and it runs.
 
-**Live demo:** https://lab.modest.id — *Workplace English Trainer*
+**Live demo:** https://lab.modest.id/field-agent/ — *Workplace English Trainer*
 
 | Mission lobby | Settings & Data |
 |---|---|
