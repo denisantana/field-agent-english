@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JavaScript syntax
+        run: for f in config.js data.js i18n.js app.js server.js scripts/check.mjs; do node --check "$f"; done
+
+      - name: Repo checks (i18n parity, DOM ids, pack validity)
+        run: node scripts/check.mjs
+
+      - name: Boot smoke test
+        run: |
+          PORT=8931 node server.js &
+          sleep 1
+          curl -fsS http://127.0.0.1:8931/api/health
+          curl -fsS -o /dev/null http://127.0.0.1:8931/
+          curl -fsS -o /dev/null http://127.0.0.1:8931/i18n.js

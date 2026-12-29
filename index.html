@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Field Agent: Workplace English Trainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="flex min-h-screen flex-col">
+  <!-- =======================================================================
+       TOP TACTICAL HEADER
+       ======================================================================= -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-lg">
+          🎯
+        </div>
+        <div>
+          <h1 id="app-title" class="text-base font-bold tracking-tight text-slate-50 sm:text-lg" data-env-text="{appName}: {Env} {subject}">
+            Field Agent: Workplace English Trainer
+          </h1>
+          <p class="text-xs text-slate-400">
+            Active Recall • Articulation &amp; Stress • Shadowing &amp; Real Office Context
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="hud-streak" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-3 py-1 text-xs font-semibold text-amber-300">
+          🔥 1d
+        </span>
+        <span id="hud-xp" class="rounded-full border border-slate-700/80 bg-slate-900/90 px-3 py-1 text-xs font-semibold text-cyan-300">
+          ⚡ 0 XP
+        </span>
+        <span id="hud-mastery" class="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+          🏆 0/100
+        </span>
+        <button type="button" id="btn-open-wordbank" class="tactical-btn btn-slate px-3 py-1.5 text-xs sm:text-sm">
+          <span data-i18n="hdr.wordbank">📚 Word Bank</span>
+        </button>
+        <button type="button" id="btn-open-guide" class="tactical-btn btn-emerald px-3.5 py-1.5 text-xs sm:text-sm">
+          <span data-i18n="hdr.guide">📖 Guide</span>
+        </button>
+        <button type="button" id="btn-open-settings" class="tactical-btn btn-slate px-3 py-1.5 text-xs sm:text-sm" title="Settings & Data" data-i18n-title="hdr.settings">
+          ⚙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 pb-14 space-y-5">
+    <!-- =====================================================================
+         VIEW 1: MISSION ARENA LOBBY
+         ===================================================================== -->
+    <section id="lobby-view" class="space-y-5">
+      <!-- Mastery Progress & Scope Filters -->
+      <div class="tactical-panel p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+              <span data-i18n="tel.kicker">Tactical Mastery Telemetry</span>
+            </p>
+            <h2 id="mastery-title" class="text-base sm:text-lg font-bold text-slate-50">
+              100-Word Active Mastery Progress
+            </h2>
+          </div>
+          <span id="mastery-breakdown" class="text-xs sm:text-sm font-semibold text-slate-300">
+            0 Mastered • 0 Learning • 100 New
+          </span>
+        </div>
+
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800 flex">
+          <div id="bar-mastered" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          <div id="bar-learning" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="filter-pack" class="mb-1 block text-xs font-semibold text-slate-400">
+              <span data-i18n="flt.pack">Vocabulary Pack / Sprint</span>
+            </label>
+            <select id="filter-pack" class="w-full rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
+              <option data-i18n="flt.pack.all" value="all">All Active Words</option>
+              <option data-i18n="flt.pack.sprint1" value="sprint1">Sprint 1: Core Words (1–100)</option>
+              <option data-i18n="flt.pack.sprint2" value="sprint2">Sprint 2: Expansion Pack (101–200)</option>
+              <option data-i18n="flt.pack.sprint3" value="sprint3">Sprint 3: Expansion Pack (201–300)</option>
+              <option data-i18n="flt.pack.sprint4" value="sprint4">Sprint 4: Expansion Pack (301–400)</option>
+              <option data-i18n="flt.pack.sprint5" value="sprint5">Sprint 5: Expansion Pack (401–500)</option>
+              <option data-i18n="flt.pack.custom" value="custom">Custom &amp; Imported Words</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-category" class="mb-1 block text-xs font-semibold text-slate-400" data-i18n="flt.cat">
+              Workplace Category
+            </label>
+            <select id="filter-category" class="w-full rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none">
+              <option data-i18n="flt.cat.all" value="all">All Categories</option>
+              <option value="Execution">Execution</option>
+              <option value="Planning">Planning</option>
+              <option value="Stakeholders">Stakeholders</option>
+              <option value="Data & Quality">Data &amp; Quality</option>
+              <option value="Connectors">Connectors</option>
+              <option value="Leadership">Leadership</option>
+              <option value="Negotiation">Negotiation</option>
+              <option value="Operations">Operations</option>
+              <option value="Analytics & Risk">Analytics &amp; Risk</option>
+              <option value="Product & Growth">Product &amp; Growth</option>
+              <option value="Project Delivery">Project Delivery</option>
+              <option value="Stakeholder Comms">Stakeholder Comms</option>
+              <option value="Data & Reliability">Data &amp; Reliability</option>
+              <option value="Executive & Strategy">Executive &amp; Strategy</option>
+              <option value="Meetings & Persuasion">Meetings &amp; Persuasion</option>
+              <option value="Incident & Ops">Incident &amp; Ops</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Recall & Rapid Drills -->
+      <div class="tactical-panel p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+              <span data-i18n="drill.kicker">Select Mission Drill</span>
+            </p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-50">
+              <span data-i18n="drill.title">Recall, Voice &amp; Context Drills</span>
+            </h2>
+          </div>
+          <span class="text-xs text-slate-400">
+            <span data-i18n="drill.hint">Missed items automatically return in spaced practice</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">🎯</span>
+                <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <span data-i18n="drill.sniper.badge">Memory + Fit</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="drill.sniper.title">Context Sniper</span></h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">
+                <span data-i18n="drill.sniper.desc">Match a Bahasa Indonesia clue and office scenario to the right word in 15s. Toggle Type Answer for hard recall.</span>
+              </p>
+            </div>
+            <button type="button" data-start-mode="sniper" class="tactical-btn btn-emerald mt-4 w-full py-2 text-xs sm:text-sm">
+              <span data-i18n="drill.sniper.launch">Launch Sniper</span>
+            </button>
+          </article>
+
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">🎙️</span>
+                <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
+                  <span data-i18n="drill.voice.badge">Pronunciation</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="drill.voice.title">Voice Briefing</span></h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">
+                <span data-i18n="drill.voice.desc">Listen at Normal or 0.75x Slow to shadow stress, speak via microphone, or use self-check when mic isn't available.</span>
+              </p>
+            </div>
+            <button type="button" data-start-mode="voice" class="tactical-btn btn-emerald mt-4 w-full py-2 text-xs sm:text-sm">
+              <span data-i18n="drill.voice.launch">Launch Voice</span>
+            </button>
+          </article>
+
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">🪤</span>
+                <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+                  <span data-i18n="drill.trap.badge">Tone &amp; Usage</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="drill.trap.title">Context Trap</span></h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400" data-i18n="drill.trap.desc">
+                Spot the natural workplace sentence versus an awkward collocation or mismatched meeting tone.
+              </p>
+            </div>
+            <button type="button" data-start-mode="trap" class="tactical-btn btn-emerald mt-4 w-full py-2 text-xs sm:text-sm">
+              <span data-i18n="drill.trap.launch">Launch Trap</span>
+            </button>
+          </article>
+
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">⏱️</span>
+                <span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                  <span data-i18n="drill.rapid.badge">60s Sprint</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="drill.rapid.title">60s Rapid Mix</span></h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">
+                <span data-i18n="drill.rapid.desc">Fast 60-second sprint alternating Context Sniper and Context Trap to sharpen standup and war-room speed.</span>
+              </p>
+            </div>
+            <button type="button" data-start-mode="rapid" class="tactical-btn btn-emerald mt-4 w-full py-2 text-xs sm:text-sm">
+              <span data-i18n="drill.rapid.launch">Launch 60s Mix</span>
+            </button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Articulation & Shadowing Studio -->
+      <div class="tactical-panel p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+              <span data-i18n="studio.kicker">Speaking &amp; Shadowing Studio</span>
+            </p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-50">
+              <span data-i18n="studio.title">Articulation Stress Lab &amp; Real-Office Shadowing Mode</span>
+            </h2>
+          </div>
+          <span class="text-xs text-slate-400">
+            <span data-i18n="studio.hint">Out-loud 3-2-1 stress drills, rescue lines &amp; turn-by-turn office scripts</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">🗣️</span>
+                <span class="rounded-full border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-200">
+                  <span data-i18n="studio.art.badge">3-2-1 Stress &amp; Rescue Line</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="studio.art.title">Articulation &amp; Stress Trainer</span></h3>
+              <p data-i18n="studio.art.desc" class="mt-1 text-xs leading-relaxed text-slate-400">
+                Focus on syllable stress (e.g., <code class="text-emerald-300">pri-OR-i-tize</code>, <code class="text-emerald-300">re-tro-SPEC-tive</code>), tricky sound clusters/endings, 3-2-1 out-loud rehearsal, and <strong>Rescue Line Reflex</strong> under meeting curveballs—scored by clarity and pacing.
+              </p>
+            </div>
+            <button type="button" data-start-mode="articulation" class="tactical-btn btn-emerald mt-4 w-full py-2.5 text-xs sm:text-sm">
+              <span data-i18n="studio.art.launch">Launch Articulation Lab</span>
+            </button>
+          </article>
+
+          <article class="mode-tile flex flex-col justify-between p-4">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="text-2xl" aria-hidden="true">🎭</span>
+                <span class="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                  <span data-i18n="studio.sh.badge">Echo &amp; Role Shadowing</span>
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-50"><span data-i18n="studio.sh.title">Shadowing Conversation Mode</span></h3>
+              <p data-i18n="studio.sh.desc" class="mt-1 text-xs leading-relaxed text-slate-400">
+                Shadow 9 real-office scripts (<strong>Standup</strong>, <strong>War Room</strong>, <strong>Pushback</strong>, <strong>Readout</strong>, plus <strong>Sprint 4 &amp; 5</strong> scenes &amp; connector swaps) or paste your own script at <strong>0.75x / 0.85x / 1.0x</strong> speed.
+              </p>
+            </div>
+            <button type="button" id="btn-open-shadowing" class="tactical-btn btn-emerald mt-4 w-full py-2.5 text-xs sm:text-sm">
+              <span data-i18n="studio.sh.launch">Open Shadowing Mode</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: ACTIVE GAMEPLAY ARENA & DEBRIEF
+         ===================================================================== -->
+    <section id="arena-view" class="hidden space-y-5">
+      <div id="active-question-card" class="tactical-panel p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="arena-mode-badge" class="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              🎯 Context Sniper
+            </span>
+            <span id="arena-step-label" class="text-xs sm:text-sm font-semibold text-slate-400">
+              Question 1 of 10
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label id="hard-mode-wrapper" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer">
+              <input type="checkbox" id="chk-hard-type" class="h-4 w-4 accent-emerald-500 rounded" />
+              <span data-i18n="arena.hard">Type Answer (Hard)</span>
+            </label>
+            <button type="button" id="btn-quit-session" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+              <span data-i18n="arena.end">⏹ End Drill</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div id="arena-timer-wrap" class="mb-5">
+          <div class="mb-1 flex justify-between text-xs font-semibold text-slate-400">
+            <span><span data-i18n="arena.clock">Mission Clock</span></span>
+            <span id="arena-timer-text" class="text-emerald-300">15s</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="arena-timer-bar" class="h-full bg-emerald-400 transition-all duration-200" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Question Body -->
+        <div id="arena-question-body"></div>
+
+        <!-- Feedback Panel -->
+        <div id="arena-feedback" class="hidden mt-4 rounded-xl border p-4 text-sm"></div>
+
+        <!-- Footer Controls -->
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+          <span id="arena-score-hud" class="text-xs sm:text-sm font-semibold text-slate-300">
+            Score: 0 • Streak: 0
+          </span>
+          <button type="button" id="btn-next-item" class="hidden tactical-btn btn-emerald px-4 py-2 text-xs sm:text-sm">
+            <span data-i18n="arena.next">Next Item →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Session Debrief Card -->
+      <div id="session-debrief-card" class="hidden tactical-panel p-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-400"><span data-i18n="deb.kicker">Mission Complete</span></p>
+        <h2 class="mt-1 text-xl font-bold text-slate-50"><span data-i18n="deb.title">Field Debrief Summary</span></h2>
+        <p id="debrief-summary-line" class="mt-2 text-sm text-slate-300"></p>
+        <div id="debrief-missed-list" class="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-xs sm:text-sm text-slate-300"></div>
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          <button type="button" id="btn-replay-mode" class="tactical-btn btn-emerald px-4 py-2 text-sm">
+            <span data-i18n="deb.again">↻ Run Again</span>
+          </button>
+          <button type="button" id="btn-return-lobby" class="tactical-btn btn-slate px-4 py-2 text-sm">
+            <span data-i18n="deb.back">← Back to Mission Arena</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: SHADOWING CONVERSATION MODE & CUSTOM SCRIPT BUILDER
+         ===================================================================== -->
+    <section id="shadowing-view" class="hidden space-y-5">
+      <div class="tactical-panel p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+              <span data-i18n="sh.kicker">Real-Office Turn Shadowing Studio</span>
+            </p>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-50">
+              <span data-i18n="sh.title">🎭 Shadowing Conversation Mode</span>
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-toggle-custom-script" class="tactical-btn btn-slate px-3.5 py-2 text-xs font-semibold">
+              <span data-i18n="sh.custom">+ Custom Script Input</span>
+            </button>
+            <button type="button" id="btn-shadow-back-lobby" class="tactical-btn btn-slate px-3.5 py-2 text-xs font-semibold">
+              <span data-i18n="sh.back">← Mission Arena</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario Selector & Shadowing Controls -->
+        <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div>
+            <label for="shadow-scenario-select" class="mb-1 block text-xs font-semibold text-slate-400">
+              <span data-i18n="sh.script">Office Conversation Script</span>
+            </label>
+            <select id="shadow-scenario-select" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"></select>
+          </div>
+
+          <div>
+            <span class="mb-1 block text-xs font-semibold text-slate-400">
+              <span data-i18n="sh.mode">Shadowing Mode</span>
+            </span>
+            <div class="flex gap-2">
+              <button type="button" id="btn-shadow-mode-echo" class="tactical-btn btn-active-pill flex-1 px-3 py-2 text-xs font-bold">
+                <span data-i18n="sh.echo">Echo Shadow</span>
+              </button>
+              <button type="button" id="btn-shadow-mode-role" class="tactical-btn btn-slate flex-1 px-3 py-2 text-xs font-bold">
+                <span data-i18n="sh.role">Play Your Role</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="mb-1 block text-xs font-semibold text-slate-400">
+              <span data-i18n="sh.speed">Playback Speed</span>
+            </span>
+            <div class="flex gap-2">
+              <button type="button" data-shadow-rate="0.75" class="shadow-rate-btn tactical-btn btn-slate flex-1 px-2.5 py-2 text-xs font-semibold">
+                0.75x
+              </button>
+              <button type="button" data-shadow-rate="0.85" class="shadow-rate-btn tactical-btn btn-slate flex-1 px-2.5 py-2 text-xs font-semibold">
+                0.85x
+              </button>
+              <button type="button" data-shadow-rate="1.0" class="shadow-rate-btn tactical-btn btn-active-pill flex-1 px-2.5 py-2 text-xs font-semibold">
+                1.0x
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Script Input Drawer -->
+        <div id="custom-script-drawer" class="hidden mt-4 rounded-xl border border-cyan-500/30 bg-slate-900/80 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-cyan-300"><span data-i18n="sh.builder">Custom Office / Meeting Script Builder</span></h3>
+            <span data-i18n="sh.builder.hint" class="text-xs text-slate-400">Format each line as <code class="text-slate-200">Speaker: line</code> (use <code class="text-emerald-300">You: ...</code> for your turns)</span>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="in-custom-script-title" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="sh.field.title">Script Title *</span></label>
+              <input data-i18n-ph="sh.field.title.ph" type="text" id="in-custom-script-title" placeholder="e.g., Q1 API Migration Sync" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            </div>
+            <div>
+              <label for="in-custom-script-context" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="sh.field.ctx">Context / Focus</span></label>
+              <input data-i18n-ph="sh.field.ctx.ph" type="text" id="in-custom-script-context" placeholder="e.g., Aligning rollback plan and stakeholder notice" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            </div>
+          </div>
+          <div>
+            <label for="in-custom-script-lines" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="sh.field.lines">Dialogue Lines *</span></label>
+            <textarea data-i18n-ph="sh.field.lines.ph" id="in-custom-script-lines" rows="4" placeholder="PM: Are we ready to roll out the new webhook today?&#10;You: To be transparent, we spotted a latency anomaly, so I propose we mitigate with a workaround first.&#10;PM: Agreed, let's escalate only if error rates exceed 1%." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="custom-script-status" class="text-xs font-semibold text-cyan-300"></span>
+            <button type="button" id="btn-save-custom-script" class="tactical-btn btn-emerald px-4 py-2 text-xs font-bold">
+              <span data-i18n="sh.save">+ Save &amp; Load Custom Script</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Scenario Context & Scene Playback Bar -->
+        <div id="shadow-scenario-banner" class="mt-4 rounded-xl border border-slate-800 bg-slate-900/75 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="shadow-scene-title" class="text-sm sm:text-base font-bold text-slate-100"></h3>
+            <p id="shadow-scene-context" class="text-xs text-slate-400"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-shadow-play-scene" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+              <span data-i18n="sh.play">▶ Play Full Scene</span>
+            </button>
+            <button type="button" id="btn-shadow-stop-audio" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+              <span data-i18n="sh.stop">⏹ Stop Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Turns List -->
+        <div id="shadow-turns-container" class="mt-4 space-y-2.5"></div>
+
+        <!-- Active Turn Shadowing Workstation -->
+        <div id="shadow-workstation" class="mt-5 rounded-xl border border-emerald-500/35 bg-slate-900/90 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="shadow-active-turn-label" class="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              Active Turn 1
+            </span>
+            <span id="shadow-mode-hint" class="text-xs text-slate-400"></span>
+          </div>
+
+          <p id="shadow-active-stress" class="text-xs sm:text-sm font-semibold text-cyan-200"></p>
+          <p id="shadow-active-indo" class="text-xs text-amber-200/90"></p>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="btn-shadow-listen-turn" class="tactical-btn btn-slate px-3.5 py-2 text-xs font-semibold">
+              <span data-i18n="sh.listen">🔊 Listen Turn</span>
+            </button>
+            <button type="button" id="btn-shadow-mic" class="tactical-btn btn-emerald px-4 py-2 text-xs font-bold">
+              <span data-i18n="sh.mic">🎤 Shadow via Mic</span>
+            </button>
+            <button type="button" id="btn-shadow-logged" class="tactical-btn btn-slate px-3.5 py-2 text-xs font-semibold text-emerald-300">
+              <span data-i18n="sh.done">✓ Shadowed Out Loud</span>
+            </button>
+            <button type="button" id="btn-shadow-next-turn" class="tactical-btn btn-slate px-3.5 py-2 text-xs font-semibold">
+              <span data-i18n="sh.next">Next Turn →</span>
+            </button>
+          </div>
+
+          <p id="shadow-speech-feedback" class="text-xs text-slate-300">
+            <span data-i18n="sh.hint">Speak the highlighted turn out loud at your chosen speed to build natural meeting cadence.</span>
+          </p>
+        </div>
+
+        <!-- Rapid Connector-Swap Drills -->
+        <div class="mt-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                <span data-i18n="sh.swap.kicker">Sprint 4 &amp; 5 Speaking Drill</span>
+              </p>
+              <h3 class="text-sm font-bold text-slate-100">
+                <span data-i18n="sh.swap.title">Rapid Connector-Swap Drills (Say Both Versions Out Loud)</span>
+              </h3>
+            </div>
+            <span class="text-xs text-slate-400"><span data-i18n="sh.swap.hint">Tap any drill to hear &amp; practice the swap</span></span>
+          </div>
+          <div id="connector-swap-drills" class="grid grid-cols-1 gap-2.5 md:grid-cols-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="mt-auto bg-[#1E1B18] text-xs text-[#bdb4a7]">
+    <div class="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a href="https://modest.id" target="_blank" rel="noopener" class="font-medium text-white hover:underline">Hosting sponsor: modest.id</a>
+        <span>Style Modestly, Live Faithfully</span>
+        <div class="flex gap-1.5">
+          <a href="https://www.instagram.com/modest.id" target="_blank" rel="noopener" aria-label="Instagram" class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-white transition hover:border-[#A8865A] hover:bg-[#A8865A]"><svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599.28.28.453.546.598.92.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92.28-.28.546-.453.92-.598.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/></svg></a>
+          <a href="https://x.com/modestIndonesia" target="_blank" rel="noopener" aria-label="X" class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-white transition hover:border-[#A8865A] hover:bg-[#A8865A]"><svg class="h-3 w-3" viewBox="0 0 16 16" fill="currentColor"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/></svg></a>
+        </div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="https://events.modest.id/" target="_blank" rel="noopener" class="transition hover:text-white">Event Management</a>
+        <a href="https://modest.id" target="_blank" rel="noopener" class="transition hover:text-white">Campaign Management</a>
+        <a href="https://www.linkedin.com/in/annisa-ketupatkartini-bb12614a/" target="_blank" rel="noopener" class="transition hover:text-white">Business inquiries — Annisa</a>
+        <a href="https://modest.id/kontak" target="_blank" rel="noopener" class="transition hover:text-white">Kontak</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       MODAL 1: GUIDE
+       ======================================================================= -->
+  <div id="guide-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-modal-heading">
+    <div class="tactical-panel w-full max-w-4xl max-h-[88vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <h2 id="guide-modal-heading" class="text-lg font-bold text-slate-50">
+          <span data-i18n="guide.title">📖 Field Agent Guide</span>
+        </h2>
+        <button type="button" id="btn-close-guide" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+          <span data-i18n="modal.close">✕ Close</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Modes & Shadowing -->
+      <div id="pane-modes" class="guide-pane mt-4 space-y-3 text-sm text-slate-300">
+        <p data-i18n="guide.intro" class="text-slate-400">
+          Mastery tracks across <strong class="text-cyan-300">New</strong> → <strong class="text-amber-300">Learning</strong> → <strong class="text-emerald-300">Mastered</strong> based on recall accuracy, articulation clarity &amp; pacing, and shadowing practice.
+        </p>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+            <h3 class="font-bold text-emerald-300">🎯 Context Sniper &amp; ⏱️ 60s Rapid Mix</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-400" data-i18n="guide.sniper">
+              Recall and pick or type the missing workplace word under 15s, or play 60s Rapid Mix to train rapid standup and war-room decision speed across Sprints 1–5.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+            <h3 class="font-bold text-cyan-300">🎙️ Voice Briefing &amp; 🗣️ Articulation Lab</h3>
+            <p data-i18n="guide.voice" class="mt-1 text-xs leading-relaxed text-slate-400">
+              Drill syllable stress, consonant clusters/endings, 3-2-1 out-loud rehearsal, and Rescue Line Reflex with mic or manual clarity/pacing rating.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+            <h3 class="font-bold text-amber-300">🪤 Context Trap</h3>
+            <p data-i18n="guide.trap" class="mt-1 text-xs leading-relaxed text-slate-400">
+              Distinguish natural office phrasing and collocations from awkward or out-of-context usage.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+            <h3 class="font-bold text-emerald-200">🎭 Shadowing Conversation Mode</h3>
+            <p data-i18n="guide.shadow" class="mt-1 text-xs leading-relaxed text-slate-400">
+              Practice Standup, War Room, Pushback, Readout, Sprint 4 &amp; 5 office scenes, connector swaps, or custom scripts in Echo or Play Your Role mode.
+            </p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/65 p-3">
+            <strong class="block text-emerald-300 mb-1">1. Context Sniper &amp; 60s Rapid Mix</strong>
+            <span data-i18n="guide.howto1">Match Bahasa Indonesia clues and workplace gaps under 15s, or race through mixed sniper + trap prompts in a 60s sprint across Sprints 1–5 and custom words.</span>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/65 p-3">
+            <strong class="block text-cyan-300 mb-1">2. Voice Briefing &amp; Articulation Lab</strong>
+            <span data-i18n="guide.howto2">Listen at Normal or 0.75x Slow, drill syllable stress &amp; clusters (3-2-1), practice Rescue Line Reflex, and rate clarity + pacing.</span>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/65 p-3">
+            <strong class="block text-amber-300 mb-1">3. Context Trap &amp; Shadowing Mode</strong>
+            <span data-i18n="guide.howto3">Spot natural vs. awkward usage, or shadow real-office and Sprint 4–5 scenes plus connector-swap drills in Echo Shadow or Play Your Role mode.</span>
+          </div>
+        </div>
+        <div data-i18n="guide.routine" class="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs text-emerald-100">
+          <strong>15-Min Field Routine:</strong> 3m Context Sniper → 4m Articulation &amp; Stress Lab → 5m Shadowing Conversation Mode → 3m Word Bank &amp; JSON/Pack check.
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-300">
+          <span data-i18n="guide.packnote">Building your own word pack? Download the example format:</span>
+          <a href="sprint-2-expansion-pack-101-200.json" download class="ml-1 font-semibold text-emerald-300 underline decoration-emerald-500/40 underline-offset-2 hover:text-emerald-200">sprint-2-expansion-pack-101-200.json</a>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs leading-relaxed text-slate-300" data-i18n="guide.exports">
+          <strong>Save vs Pack:</strong> 📤 <strong>Export JSON Save</strong> backs up your whole progress (XP, streak, mastery, unlocks, custom words &amp; scripts) to move between devices. 📦 <strong>Export Word Pack</strong> exports only the word list in the shareable pack format — same as the example file — for sharing or re-importing as vocabulary. Rule: Save = backup, Pack = share.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: SETTINGS & DATA
+       ======================================================================= -->
+  <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-modal-heading">
+    <div class="tactical-panel w-full max-w-4xl max-h-[88vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <h2 id="settings-modal-heading" class="text-lg font-bold text-slate-50">
+          <span data-i18n="set.title">⚙ Settings &amp; Data</span>
+        </h2>
+        <button type="button" id="btn-close-settings" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+          <span data-i18n="modal.close">✕ Close</span>
+        </button>
+      </div>
+      <!-- Vocabulary Expansion: Custom Words + Bulk Import -->
+      <div id="pane-expansion" class="mt-4 space-y-4 text-sm text-slate-300">
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <h3 class="font-bold text-slate-100" data-i18n="set.addword">Add Custom Workplace Word</h3>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label for="in-custom-word" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="set.field.word">English Word or Phrase *</span></label>
+              <input data-i18n-ph="set.field.word.ph" type="text" id="in-custom-word" placeholder="e.g., recalibrate" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            </div>
+            <div>
+              <label for="in-custom-indo" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="set.field.indo">Bahasa Indonesia Meaning *</span></label>
+              <input data-i18n-ph="set.field.indo.ph" type="text" id="in-custom-indo" placeholder="e.g., menyesuaikan ulang" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            </div>
+            <div>
+              <label for="in-custom-cat" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="set.field.cat">Category</span></label>
+              <select id="in-custom-cat" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100">
+                <option value="Execution">Execution</option>
+                <option value="Planning">Planning</option>
+                <option value="Stakeholders">Stakeholders</option>
+                <option value="Data & Quality">Data &amp; Quality</option>
+                <option value="Connectors">Connectors</option>
+                <option value="Product & Growth">Product &amp; Growth</option>
+                <option value="Project Delivery">Project Delivery</option>
+                <option value="Stakeholder Comms">Stakeholder Comms</option>
+                <option value="Data & Reliability">Data &amp; Reliability</option>
+                <option value="Executive & Strategy">Executive &amp; Strategy</option>
+                <option value="Meetings & Persuasion">Meetings &amp; Persuasion</option>
+                <option value="Incident & Ops">Incident &amp; Ops</option>
+              </select>
+            </div>
+            <div>
+              <label for="in-custom-stress" class="mb-1 block text-xs font-semibold text-slate-400"><span data-i18n="set.field.stress">Syllable Stress</span></label>
+              <input data-i18n-ph="set.field.stress.ph" type="text" id="in-custom-stress" placeholder="e.g., re-ca-LI-brate" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            </div>
+          </div>
+          <div>
+            <label for="in-custom-example" class="mb-1 block text-xs font-semibold text-slate-400" data-i18n="set.field.ex">Workplace Example Sentence</label>
+            <input data-i18n-ph="set.field.ex.ph" type="text" id="in-custom-example" placeholder="e.g., Let's recalibrate our Q2 targets after the client update." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+          </div>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <span id="custom-word-status" class="text-xs font-semibold text-emerald-300"></span>
+            <button type="button" id="btn-save-custom-word" class="tactical-btn btn-emerald px-4 py-2 text-xs font-bold">
+              <span data-i18n="set.save.word">+ Save Custom Word</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Import Box (JSON Array, Pack JSON, or Pipe/CSV lines) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-100"><span data-i18n="set.bulk">Bulk Vocabulary Import (JSON or Pipe Lines)</span></h3>
+            <span data-i18n="set.bulk.hint" class="text-xs text-slate-400">Pipe format: <code class="text-slate-300">word | indo meaning | Category | STRESS | Example sentence</code></span>
+          </div>
+          <textarea id="in-bulk-words" rows="3" placeholder="decouple | memisahkan ketergantungan | Operations | dee-KUH-puhl | Decoupling alerts keeps checkout fast.&#10;canary release | rilis bertahap uji aman | Incident & Ops | KAY-nair-ee rih-LEES | We ran a canary release on 5% traffic." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs sm:text-sm text-slate-100"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="bulk-import-status" class="text-xs font-semibold text-cyan-300"></span>
+            <button type="button" id="btn-run-bulk-import" class="tactical-btn btn-slate px-4 py-2 text-xs font-bold text-emerald-300">
+              <span data-i18n="set.bulk.run">⬇ Import Bulk Words</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Settings & Data -->
+      <div id="pane-backup" class="mt-4 space-y-4 text-sm text-slate-300">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <label for="in-env-name" class="block text-xs font-bold uppercase tracking-wider text-emerald-400"><span data-i18n="set.env">Environment Name</span></label>
+          <p data-i18n="set.env.desc" class="text-xs leading-relaxed text-slate-400">
+            Personalize the training context shown in the title and labels (default: <span class="text-emerald-300">Workplace</span>). Saved only in this browser.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <input type="text" id="in-env-name" maxlength="40" placeholder="e.g., Workplace" class="w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100" />
+            <button type="button" id="btn-save-env" class="tactical-btn btn-emerald px-4 py-2 text-xs font-bold">
+              <span data-i18n="set.env.save">Save Environment</span>
+            </button>
+            <span id="env-save-status" class="text-xs font-semibold text-emerald-300"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <label for="in-lang-select" class="block text-xs font-bold uppercase tracking-wider text-emerald-400 w-full" data-i18n="set.lang">Interface Language</label>
+            <select id="in-lang-select" class="w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100"></select>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400"><span data-i18n="set.data">Word Data &amp; Backup</span></p>
+          <p data-i18n="set.data.desc" class="text-xs sm:text-sm leading-relaxed text-slate-300">
+            Your progress, word pack, and custom shadowing scripts save locally in this browser. Export a <code class="text-emerald-300">.json</code> save to transfer progress between devices, or export a word pack file you can re-import or share.
+          </p>
+          <div class="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400" data-i18n="set.grp.save">💾 Progress Backup</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-modal-export-json" class="tactical-btn btn-slate px-4 py-2 text-xs font-semibold">
+                  <span data-i18n="set.export">💾 Export Backup</span>
+                </button>
+                <button type="button" id="btn-modal-import-json" class="tactical-btn btn-slate px-4 py-2 text-xs font-semibold">
+                  <span data-i18n="set.import">📥 Import Save / Pack</span>
+                </button>
+                <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+              </div>
+              <p class="text-[10px] leading-relaxed text-slate-500" data-i18n="set.grp.save.desc">Your XP, streak, mastery &amp; settings.</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-300" data-i18n="set.grp.pack">📦 Word Packs</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-export-wordpack" class="tactical-btn btn-slate px-4 py-2 text-xs font-semibold">
+                  <span data-i18n="set.exportpack">📦 Export Word Pack</span>
+                </button>
+                <a href="sprint-2-expansion-pack-101-200.json" download class="tactical-btn btn-slate inline-flex items-center px-4 py-2 text-xs font-semibold">
+                  <span data-i18n="set.dlpack">📄 Download Example Pack</span>
+                </a>
+                <button type="button" id="btn-reset-defaults" class="tactical-btn btn-rose px-4 py-2 text-xs font-semibold">
+                  <span data-i18n="set.reset">♻️ Reset Default Words</span>
+                </button>
+              </div>
+              <p class="text-[10px] leading-relaxed text-slate-500" data-i18n="set.grp.pack.desc">Word list only — shareable format.</p>
+            </div>
+          </div>
+          <p data-i18n="set.reset.note" class="text-[11px] leading-relaxed text-slate-500">
+            Reset restores the built-in word pack to factory content (deleted words come back). Your custom words and progress are kept.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: WORD BANK
+       ======================================================================= -->
+  <div id="wordbank-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wordbank-modal-heading">
+    <div class="tactical-panel w-full max-w-5xl max-h-[88vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <h2 id="wordbank-modal-heading" class="text-lg font-bold text-slate-50">
+          <span data-i18n="wb.title">📚 Workplace Vocabulary Bank</span>
+        </h2>
+        <button type="button" id="btn-close-wordbank" class="tactical-btn btn-slate px-3 py-1.5 text-xs font-semibold">
+          <span data-i18n="modal.close">✕ Close</span>
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <input data-i18n-ph="wb.search.ph" type="text" id="wb-filter-search" placeholder="Search word, Bahasa Indonesia, context, or sentence..." class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100" />
+        <select id="wb-filter-pack" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100">
+          <option data-i18n="wb.pack.all" value="all">All Packs</option>
+          <option data-i18n="wb.pack.sprint1" value="sprint1">Sprint 1 (1–100)</option>
+          <option data-i18n="wb.pack.sprint2" value="sprint2">Sprint 2 (101–200)</option>
+          <option data-i18n="wb.pack.sprint3" value="sprint3">Sprint 3 (201–300)</option>
+          <option data-i18n="wb.pack.sprint4" value="sprint4">Sprint 4 (301–400)</option>
+          <option data-i18n="wb.pack.sprint5" value="sprint5">Sprint 5 (401–500)</option>
+          <option data-i18n="wb.pack.custom" value="custom">Custom &amp; Imported</option>
+        </select>
+        <select id="wb-filter-status" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100">
+          <option data-i18n="wb.status.all" value="all">All Mastery Levels</option>
+          <option data-i18n="wb.status.new" value="new">New</option>
+          <option data-i18n="wb.status.learning" value="learning">Learning</option>
+          <option data-i18n="wb.status.mastered" value="mastered">Mastered</option>
+        </select>
+      </div>
+
+      <div class="mt-4 max-h-[430px] overflow-auto rounded-xl border border-slate-800">
+        <table class="w-full border-collapse text-left text-xs sm:text-sm">
+          <thead class="sticky top-0 z-10 bg-slate-900 text-slate-300">
+            <tr class="border-b border-slate-800">
+              <th class="px-3 py-2.5">#</th>
+              <th class="px-3 py-2.5"><span data-i18n="wb.col.word">Word</span></th>
+              <th class="px-3 py-2.5">Bahasa Indonesia</th>
+              <th class="px-3 py-2.5"><span data-i18n="wb.col.stress">Stress &amp; Context</span></th>
+              <th class="px-3 py-2.5"><span data-i18n="wb.col.status">Status</span></th>
+              <th class="px-3 py-2.5" data-i18n="wb.col.ex">Workplace Example</th>
+              <th class="px-3 py-2.5"><span data-i18n="wb.col.listen">Listen</span></th>
+              <th class="px-3 py-2.5"><span data-i18n="wb.col.del">Del</span></th>
+            </tr>
+          </thead>
+          <tbody id="wordbank-table-body" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
